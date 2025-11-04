@@ -1,0 +1,34 @@
+================================================================================
+FX TRADING DATA VALIDATION REPORT
+================================================================================
+Generated: 2025-11-03T08:29:34.026098
+Data Source: fix_data.parquet
+
+Summary: 10/10 PASSED, 0 FAILED, 0 ERROR(S)
+
+--------------------------------------------------------------------------------
+
+1. ✓ Required Fields Present: PASS
+
+2. ✓ No Duplicate ClOrdIDs: PASS
+
+3. ✓ Positive Order Quantities: PASS
+
+4. ✓ Limit Orders Have Price: PASS
+
+5. ✓ Cancel/Replace References Valid Order: PASS
+
+6. ✓ Execution Report Quantities Valid: PASS
+
+7. ✓ All Messages Have Timestamp: PASS
+
+8. ✓ Valid Symbol Format: PASS
+
+9. ✓ Valid Side Values: PASS
+
+10. ✓ Message Sequence Consistency: PASS
+
+--------------------------------------------------------------------------------
+
+END OF REPORT
+================================================================================

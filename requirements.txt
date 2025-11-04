@@ -1,0 +1,6 @@
+pandas
+polars
+duckdb
+pytest
+pyarrow
+jupyter

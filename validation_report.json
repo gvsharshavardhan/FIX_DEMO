@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "errors": 0
+  },
+  "validations": [
+    {
+      "validation_name": "Required Fields Present",
+      "status": "PASS",
+      "query": "\n                    SELECT COUNT(*) as missing_fields\n                    FROM fix_data\n                    WHERE MessageType = 'NewOrderSingle'\n                    AND (ClOrdID IS NULL \n                         OR Symbol IS NULL \n                         OR Side IS NULL \n                         OR OrderQty IS NULL)\n                ",
+      "result_count": 1,
+      "result_details": "[(0,)]",
+      "timestamp": "2025-11-03T08:29:34.022630"
+    },
+    {
+      "validation_name": "No Duplicate ClOrdIDs",
+      "status": "PASS",
+      "query": "\n                    SELECT ClOrdID, COUNT(*) as count\n                    FROM fix_data\n                    WHERE MessageType = 'NewOrderSingle'\n                    GROUP BY ClOrdID\n                    HAVING COUNT(*) > 1\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.023463"
+    },
+    {
+      "validation_name": "Positive Order Quantities",
+      "status": "PASS",
+      "query": "\n                    SELECT ClOrdID, OrderQty\n                    FROM fix_data\n                    WHERE MessageType IN ('NewOrderSingle', 'OrderCancelReplaceRequest')\n                    AND (OrderQty IS NULL OR OrderQty <= 0)\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.023755"
+    },
+    {
+      "validation_name": "Limit Orders Have Price",
+      "status": "PASS",
+      "query": "\n                    SELECT ClOrdID, OrdType, Price\n                    FROM fix_data\n                    WHERE MessageType = 'NewOrderSingle'\n                    AND OrdType = '2'  -- Limit order\n                    AND (Price IS NULL OR Price <= 0)\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.023961"
+    },
+    {
+      "validation_name": "Cancel/Replace References Valid Order",
+      "status": "PASS",
+      "query": "\n                    SELECT cr.ClOrdID, cr.OrigClOrdID\n                    FROM fix_data cr\n                    WHERE cr.MessageType IN ('OrderCancelRequest', 'OrderCancelReplaceRequest')\n                    AND cr.OrigClOrdID NOT IN (\n                        SELECT ClOrdID \n                        FROM fix_data \n                        WHERE MessageType = 'NewOrderSingle'\n                    )\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.024523"
+    },
+    {
+      "validation_name": "Execution Report Quantities Valid",
+      "status": "PASS",
+      "query": "\n                    SELECT ClOrdID, OrderQty, CumQty\n                    FROM fix_data\n                    WHERE MessageType = 'ExecutionReport'\n                    AND (CumQty IS NULL \n                         OR OrderQty IS NULL \n                         OR CumQty > OrderQty\n                         OR CumQty < 0)\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.024779"
+    },
+    {
+      "validation_name": "All Messages Have Timestamp",
+      "status": "PASS",
+      "query": "\n                    SELECT ClOrdID, Timestamp, SendingTime\n                    FROM fix_data\n                    WHERE Timestamp IS NULL AND SendingTime IS NULL\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.024918"
+    },
+    {
+      "validation_name": "Valid Symbol Format",
+      "status": "PASS",
+      "query": "\n                    SELECT ClOrdID, Symbol\n                    FROM fix_data\n                    WHERE MessageType = 'NewOrderSingle'\n                    AND Symbol NOT LIKE '%/%'\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.025092"
+    },
+    {
+      "validation_name": "Valid Side Values",
+      "status": "PASS",
+      "query": "\n                    SELECT ClOrdID, Side\n                    FROM fix_data\n                    WHERE MessageType = 'NewOrderSingle'\n                    AND Side NOT IN ('1', '2')\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.025260"
+    },
+    {
+      "validation_name": "Message Sequence Consistency",
+      "status": "PASS",
+      "query": "\n                    SELECT SenderCompID, COUNT(DISTINCT MsgSeqNum) as unique_seqs, COUNT(*) as total_msgs\n                    FROM fix_data\n                    WHERE MsgSeqNum IS NOT NULL\n                    GROUP BY SenderCompID\n                    HAVING COUNT(DISTINCT MsgSeqNum) != COUNT(*)\n                ",
+      "result_count": 0,
+      "result_details": "No issues found",
+      "timestamp": "2025-11-03T08:29:34.026076"
+    }
+  ]
+}
